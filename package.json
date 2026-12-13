@@ -1,6 +1,6 @@
 {
   "name": "domain-security-check",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A GitHub Action that fails a workflow when a domain's email and web security falls below the bar you set.",
   "license": "MIT",

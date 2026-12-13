@@ -1,5 +1,5 @@
 name: 'Domain Security Check'
-description: 'Fail a workflow when a domain''s DMARC, SPF, MTA-STS, TLS-RPT, security.txt or TLS certificate falls below your bar'
+description: 'Fail a workflow when a domain falls below your bar for DMARC, SPF, MTA-STS, TLS-RPT, security.txt or its TLS certificate'
 author: 'SecureXcel'
 branding:
   icon: 'shield'
