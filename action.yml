@@ -1,0 +1,45 @@
+name: 'Domain Security Check'
+description: 'Fail a workflow when a domain''s DMARC, SPF, MTA-STS, TLS-RPT, security.txt or TLS certificate falls below your bar'
+author: 'SecureXcel'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  domain:
+    description: 'The domain to check, for example example.com.'
+    required: true
+  checks:
+    description: 'The checks to run, separated by spaces or commas: dmarc, spf, mta-sts, tls-rpt, security-txt, ssl. Or all.'
+    required: false
+    default: 'dmarc spf'
+  dmarc-policy:
+    description: 'The weakest DMARC policy that passes: none, quarantine or reject.'
+    required: false
+    default: 'quarantine'
+  mta-sts-mode:
+    description: 'The weakest MTA-STS mode that passes: testing or enforce.'
+    required: false
+    default: 'enforce'
+  cert-days:
+    description: 'The fewest days the certificate on port 443 may have left.'
+    required: false
+    default: '14'
+  on-no-answer:
+    description: 'What to do when a check gets no answer: warn, fail or ignore. No answer is never counted as a pass.'
+    required: false
+    default: 'warn'
+
+outputs:
+  result:
+    description: 'pass, fail or no-answer.'
+  failed:
+    description: 'The checks that failed, separated by spaces. Empty when none did.'
+  unanswered:
+    description: 'The checks that got no answer, separated by spaces. Empty when all were answered.'
+  report:
+    description: 'Every check with its result and what was found, as JSON.'
+
+runs:
+  using: 'node24'
+  main: 'index.js'

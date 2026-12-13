@@ -1,0 +1,63 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test
+
+  # The action as a workflow uses it, against the live API, on each runner
+  # image. securexcel.com is the domain under test because its records are ours.
+  live:
+    needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checks the domain meets
+        id: meets
+        uses: ./
+        with:
+          domain: securexcel.com
+          checks: dmarc spf tls-rpt security-txt ssl
+          dmarc-policy: reject
+          on-no-answer: fail
+
+      - name: A bar the domain does not meet (MTA-STS is in testing mode)
+        id: misses
+        continue-on-error: true
+        uses: ./
+        with:
+          domain: securexcel.com
+          checks: mta-sts
+          on-no-answer: fail
+
+      - name: The outputs say what happened
+        shell: bash
+        env:
+          MEETS: ${{ steps.meets.outputs.result }}
+          MISSES: ${{ steps.misses.outputs.result }}
+          MISSES_OUTCOME: ${{ steps.misses.outcome }}
+          FAILED: ${{ steps.misses.outputs.failed }}
+        run: |
+          echo "meets=$MEETS misses=$MISSES ($MISSES_OUTCOME) failed=$FAILED"
+          test "$MEETS" = "pass"
+          test "$MISSES" = "fail"
+          test "$MISSES_OUTCOME" = "failure"
+          test "$FAILED" = "mta-sts"
