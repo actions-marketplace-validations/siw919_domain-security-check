@@ -35,17 +35,21 @@ jobs:
         uses: ./
         with:
           domain: securexcel.com
-          checks: dmarc spf tls-rpt security-txt ssl
+          checks: all
           dmarc-policy: reject
           on-no-answer: fail
 
-      - name: A bar the domain does not meet (MTA-STS is in testing mode)
+      # No publicly trusted certificate is issued for 400 days, so this bar
+      # fails whatever the domain publishes, and for a reason that is ours to
+      # read and not ours to break.
+      - name: A bar the domain does not meet (a certificate with 400 days left)
         id: misses
         continue-on-error: true
         uses: ./
         with:
           domain: securexcel.com
-          checks: mta-sts
+          checks: ssl
+          cert-days: 400
           on-no-answer: fail
 
       - name: The outputs say what happened
@@ -60,4 +64,4 @@ jobs:
           test "$MEETS" = "pass"
           test "$MISSES" = "fail"
           test "$MISSES_OUTCOME" = "failure"
-          test "$FAILED" = "mta-sts"
+          test "$FAILED" = "ssl"
